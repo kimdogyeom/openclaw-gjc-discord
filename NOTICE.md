@@ -1,5 +1,7 @@
 # Notices
 
+Korean version: [`NOTICE.ko.md`](NOTICE.ko.md)
+
 OpenClaw GJC Discord Coordinator is an independent integration adapter for Discord/OpenClaw usage of GJC Coordinator MCP.
 
 ## Project boundary
@@ -17,6 +19,7 @@ GJC Coordinator MCP compatibility should be checked after every GJC update using
 
 ```text
 docs/gjc-update-compatibility-guide.md
+docs/gjc-update-compatibility-guide.ko.md
 ```
 
 A passing plugin test suite does not by itself prove compatibility with a newly updated GJC runtime. The Coordinator MCP tool list, tool schemas, mutation policy, environment variables, workflow routing, and state/event shapes must remain compatible.

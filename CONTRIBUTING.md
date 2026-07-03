@@ -1,5 +1,7 @@
 # Contributing to OpenClaw GJC Discord Coordinator
 
+Korean version: [`CONTRIBUTING.ko.md`](CONTRIBUTING.ko.md)
+
 Thanks for contributing. This repository is intentionally small and integration-focused: changes should keep the Discord/OpenClaw adapter compatible with GJC Coordinator MCP while preserving the approval and mutation safety boundaries.
 
 ## Branch policy

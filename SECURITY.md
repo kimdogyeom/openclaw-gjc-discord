@@ -1,5 +1,7 @@
 # Security Policy
 
+Korean version: [`SECURITY.ko.md`](SECURITY.ko.md)
+
 ## Supported versions
 
 This project is currently stage-based. Only the latest `main` branch state is supported for security fixes until a tagged release policy exists.

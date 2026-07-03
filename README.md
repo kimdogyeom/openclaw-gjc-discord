@@ -12,6 +12,10 @@
   <img alt="runtime" src="https://img.shields.io/badge/runtime-Bun-black?style=flat-square&logo=bun">
 </p>
 
+<p align="center">
+  <a href="README.ko.md">한국어</a>
+</p>
+
 > This plugin is experimental and intentionally maintained outside the GJC core repository. Verify GJC Coordinator MCP compatibility after every GJC update before relying on it for important Discord-driven workflows.
 
 ## What is this?
@@ -228,6 +232,7 @@ Use the compatibility guide whenever GJC is updated:
 
 ```text
 docs/gjc-update-compatibility-guide.md
+docs/gjc-update-compatibility-guide.ko.md
 ```
 
 The guide covers:
@@ -265,16 +270,16 @@ Before publishing or opening a pull request, record:
 ## Good to read together
 
 - [Gajae-Code](https://github.com/Yeachan-Heo/gajae-code) — upstream GJC project.
-- [`docs/gjc-update-compatibility-guide.md`](docs/gjc-update-compatibility-guide.md) — plugin compatibility checklist for GJC updates.
+- [`docs/gjc-update-compatibility-guide.md`](docs/gjc-update-compatibility-guide.md) / [`docs/gjc-update-compatibility-guide.ko.md`](docs/gjc-update-compatibility-guide.ko.md) — plugin compatibility checklist for GJC updates.
 - [`openclaw.plugin.json`](openclaw.plugin.json) — plugin manifest, tool contract, and config schema.
 
 ## Contributors
 
-Contributions, compatibility reports, and Discord/OpenClaw integration validation are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Contributions, compatibility reports, and Discord/OpenClaw integration validation are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) / [`CONTRIBUTING.ko.md`](CONTRIBUTING.ko.md).
 
 ## Inspirations and lineage
 
-This plugin is built around GJC Coordinator MCP and the GJC workflow model while staying outside GJC core. Historical attribution and boundary notes are kept in [`NOTICE.md`](NOTICE.md).
+This plugin is built around GJC Coordinator MCP and the GJC workflow model while staying outside GJC core. Historical attribution and boundary notes are kept in [`NOTICE.md`](NOTICE.md) / [`NOTICE.ko.md`](NOTICE.ko.md).
 
 ## License
 
