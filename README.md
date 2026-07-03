@@ -270,7 +270,13 @@ Before publishing or opening a pull request, record:
 ## Good to read together
 
 - [Gajae-Code](https://github.com/Yeachan-Heo/gajae-code) — upstream GJC project.
-- [`docs/gjc-update-compatibility-guide.md`](docs/gjc-update-compatibility-guide.md) / [`docs/gjc-update-compatibility-guide.ko.md`](docs/gjc-update-compatibility-guide.ko.md) — plugin compatibility checklist for GJC updates.
+- [`docs/README.md`](docs/README.md) / [`docs/README.ko.md`](docs/README.ko.md) — documentation index.
+- [`docs/codebase-overview.md`](docs/codebase-overview.md) / [`docs/codebase-overview.ko.md`](docs/codebase-overview.ko.md) — architecture-oriented repository map.
+- [`docs/discord-integration.md`](docs/discord-integration.md) / [`docs/discord-integration.ko.md`](docs/discord-integration.ko.md) — Discord/OpenClaw integration guide.
+- [`docs/external-control-readiness.md`](docs/external-control-readiness.md) / [`docs/external-control-readiness.ko.md`](docs/external-control-readiness.ko.md) — public surface readiness matrix.
+- [`docs/environment-variables.md`](docs/environment-variables.md) / [`docs/environment-variables.ko.md`](docs/environment-variables.ko.md) — Coordinator MCP environment mapping.
+- [`docs/gjc-update-compatibility-guide.md`](docs/gjc-update-compatibility-guide.md) / [`docs/gjc-update-compatibility-guide.ko.md`](docs/gjc-update-compatibility-guide.ko.md) — GJC update compatibility checklist.
+- [`docs/tree.md`](docs/tree.md) / [`docs/tree.ko.md`](docs/tree.ko.md) — repository tree and file responsibilities.
 - [`openclaw.plugin.json`](openclaw.plugin.json) — plugin manifest, tool contract, and config schema.
 
 ## Contributors
