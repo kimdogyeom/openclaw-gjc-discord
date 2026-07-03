@@ -1,0 +1,131 @@
+{
+  "id": "gjc-discord",
+  "name": "GJC Discord Coordinator",
+  "description": "Default-disabled Discord-facing bridge to GJC Coordinator MCP.",
+  "activation": {
+    "onStartup": false,
+    "onConfigPaths": [
+      "plugins.entries.gjc-discord.enabled"
+    ]
+  },
+  "contracts": {
+    "tools": [
+      "gjc_coordinator_list_sessions",
+      "gjc_coordinator_read_status",
+      "gjc_coordinator_read_tail",
+      "gjc_coordinator_list_questions",
+      "gjc_coordinator_list_artifacts",
+      "gjc_coordinator_read_artifact",
+      "gjc_coordinator_read_coordination_status",
+      "gjc_coordinator_watch_events",
+      "gjc_coordinator_register_session",
+      "gjc_coordinator_start_session",
+      "gjc_coordinator_send_prompt",
+      "gjc_coordinator_submit_question_answer",
+      "gjc_coordinator_read_turn",
+      "gjc_coordinator_await_turn",
+      "gjc_coordinator_report_status",
+      "gjc_delegate_plan",
+      "gjc_delegate_execute",
+      "gjc_delegate_team"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "repoAliases": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "default": {}
+      },
+      "sourceGate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "optionSelected",
+          "goNoGo"
+        ],
+        "properties": {
+          "optionSelected": {
+            "type": "string"
+          },
+          "goNoGo": {
+            "type": "string"
+          },
+          "decisionRecordRef": {
+            "type": "string"
+          }
+        }
+      },
+      "coordinator": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "type": "string",
+            "default": "gjc"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "mcp-serve",
+              "coordinator"
+            ]
+          },
+          "profile": {
+            "type": "string",
+            "default": "openclaw-gjc-discord"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "stateRoot": {
+            "type": "string"
+          },
+          "allowedRoots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "mutationClasses": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "sessions",
+                "questions",
+                "reports"
+              ]
+            },
+            "default": []
+          },
+          "sessionCommand": {
+            "type": "string",
+            "default": "gjc"
+          },
+          "artifactByteCap": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 65536
+          },
+          "smokeTimeoutMs": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 5000
+          }
+        }
+      }
+    }
+  }
+}

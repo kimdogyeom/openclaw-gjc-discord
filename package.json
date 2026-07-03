@@ -1,0 +1,38 @@
+{
+  "name": "@openclaw/gjc-discord",
+  "version": "0.0.0-stage1",
+  "private": true,
+  "type": "module",
+  "description": "Default-disabled OpenClaw Discord integration for GJC Coordinator MCP.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./config": "./src/config.ts",
+    "./coordinator-mcp-client": "./src/coordinator-mcp-client.ts",
+    "./smoke": "./src/smoke.ts",
+    "./command": "./src/command.ts",
+    "./approval-token": "./src/approval-token.ts",
+    "./state": "./src/state.ts",
+    "./deep-interview-bridge": "./src/deep-interview-bridge.ts",
+    "./ralplan-approval": "./src/ralplan-approval.ts",
+    "./approval-execution": "./src/approval-execution.ts",
+    "./final-report": "./src/final-report.ts",
+    "./observability": "./src/observability.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "test:stage1": "bun test"
+  },
+  "engines": {
+    "bun": ">=1.1.0"
+  },
+  "openclaw": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.6.8"
+    }
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
