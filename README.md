@@ -137,3 +137,7 @@ gjc coordinator doctor --json
 ```
 
 `doctor` checks the current shell environment. A bare shell may return `ok:false` when Coordinator MCP environment variables are not set; plugin runtime injects those variables from OpenClaw configuration.
+
+## License
+
+Apache-2.0. See `LICENSE`.
