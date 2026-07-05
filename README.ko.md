@@ -1,8 +1,8 @@
-<h1 align="center">OpenClaw GJC Discord Coordinator</h1>
+<h1 align="center">OpenClaw GJC Discord Plugin</h1>
 
 <p align="center">
-  <strong>GJC의 검토 기반 workflow loop를 Discord로 가져오는 OpenClaw 플러그인.</strong><br />
-  Discord 명령을 GJC Coordinator MCP로 연결하는 integration adapter입니다.
+  <strong>이 repo는 GJC 자체가 아니라, OpenClaw Discord에서 GJC를 쓰기 위한 플러그인입니다.</strong><br />
+  Discord-facing <code>/gjc</code> 요청을 GJC Coordinator MCP로 전달하는 default-disabled OpenClaw plugin adapter입니다.
 </p>
 
 <p align="center">
@@ -14,41 +14,52 @@
 
 English version: [`README.md`](README.md)
 
-> 이 플러그인은 실험 단계이며 GJC core repository 바깥에서 독립적으로 유지됩니다. 중요한 Discord 기반 workflow에 의존하기 전에 GJC 업데이트마다 Coordinator MCP 호환성을 확인하세요.
+> 이 repository는 OpenClaw Discord integration plugin입니다. GJC core도 아니고, GJC fork도 아니며, standalone Discord bot도 아니고, `gjc` CLI의 대체물도 아닙니다.
 
-## 이 프로젝트는 무엇인가요?
+## 이 repository는 무엇인가요?
 
-`openclaw-gjc-discord`는 세 표면을 연결하는 integration adapter입니다.
-
-```text
-Discord -> OpenClaw plugin command -> GJC Coordinator MCP -> GJC workflow session
-```
-
-이 프로젝트는 [Gajae-Code](https://github.com/Yeachan-Heo/gajae-code)의 fork가 아니며 GJC core를 수정하지 않습니다. 이 repo는 Discord/OpenClaw 쪽 bridge를 담당합니다: 명령 파싱, repo alias safety, readiness check, durable approval state, stage-based test, 업데이트 호환성 문서가 여기에 포함됩니다.
-
-## 왜 필요한가요?
-
-GJC (`gjc`)는 이미 다음 workflow surface를 제공합니다.
+`openclaw-gjc-discord`는 OpenClaw Discord 환경에서 안전한 `/gjc` command surface를 노출하고, 그 명령을 GJC Coordinator MCP에 연결하도록 돕습니다.
 
 ```text
-deep-interview -> ralplan -> ultragoal
-                         └─ team when coordinated tmux workers help
+Discord
+  -> OpenClaw Discord integration / command event
+  -> this OpenClaw plugin
+  -> GJC Coordinator MCP
+  -> installed GJC runtime/session
 ```
 
-Discord는 사람이 목표를 제출하고, clarification question에 답하고, plan을 승인하고, final report를 받기 좋은 표면입니다. 이 플러그인은 terminal scrollback scraping이나 임시 bot 로직 대신, 명시적이고 검토 가능한 integration 경로를 제공합니다.
+Coding-agent runtime, workflow, tool, `.gjc` artifact, Coordinator MCP server, 실제 session execution은 여전히 GJC가 소유합니다. 이 repository는 OpenClaw/Discord input 주변 adapter layer만 소유합니다.
 
-## 핵심 기능
+## 이 repository가 아닌 것
 
-- Discord-facing OpenClaw 사용을 위한 reserved `/gjc` command surface.
-- Discord 입력에서 raw absolute path를 받지 않고 configured repo alias만 허용하는 gate.
-- 불완전한 요청을 unsafe execution으로 보내지 않고 clarification-first로 triage.
-- 필수 GJC tool과 JSON-RPC transport behavior를 확인하는 Coordinator MCP contract check.
-- `sessions`, `questions`, `reports` mutation class에 대한 mutation safety mirror.
-- ralplan approval, post-approval execution, question link, final report recovery를 위한 approval-aware durable state.
-- disabled/enabled health, source-gate state, smoke result를 노출하는 observability surface.
-- 새 GJC 업데이트가 플러그인에 안전한지 확인하는 compatibility guide.
+| 아님 | 대신 사용할 것 |
+| --- | --- |
+| GJC source repository | [`Yeachan-Heo/gajae-code`](https://github.com/Yeachan-Heo/gajae-code) |
+| GJC fork 또는 patchset | GJC는 별도로 install/update합니다. |
+| Standalone Discord bot | OpenClaw와 OpenClaw Discord integration을 통해 load합니다. |
+| General MCP server | GJC Coordinator MCP를 시작/호출할 뿐 GJC 자체를 구현하지 않습니다. |
+| Execution approval bypass | repo alias, mutation, approval boundary를 보존합니다. |
 
-## 명령 표면
+## Adapter responsibilities
+
+이 plugin은 의도적으로 좁은 범위를 가집니다. 이 repo가 소유하는 것은 다음입니다.
+
+- OpenClaw plugin manifest와 configuration schema.
+- OpenClaw용 Discord-facing `/gjc` command parsing.
+- Discord user가 raw absolute path를 넘기지 못하게 하는 repo alias validation.
+- OpenClaw config -> `GJC_COORDINATOR_MCP_*` environment mapping.
+- Coordinator MCP client-side tool/root/mutation checks.
+- readiness와 contract smoke checks.
+- question, approval, execution handoff, final-report recovery를 위한 plugin-side durable state helpers.
+- GJC update 이후 이 plugin을 검사하기 위한 compatibility documentation.
+
+이 repo는 GJC, Discord credentials, provider credentials, OpenClaw host runtime을 bundle하지 않습니다.
+
+## Current stage
+
+Package는 accidental npm publication을 막기 위해 `0.0.0-stage1` 및 `private: true`로 표시되어 있습니다. GitHub 공개와 local OpenClaw plugin loading에는 적합하지만, package distribution은 아직 확정하지 않았습니다.
+
+## Command surface
 
 ```text
 /gjc help
@@ -63,26 +74,16 @@ Discord는 사람이 목표를 제출하고, clarification question에 답하고
 /gjc repo:commerce goal:"Fix payment failure recovery" acceptance:"Relevant tests pass" scope:"payment flow only"
 ```
 
-완전한 요청에 필요한 필드:
+Complete request에 필요한 필드:
 
-| Field | 의미 |
+| Field | Meaning |
 | --- | --- |
-| `repo` | 설정된 repo alias. raw absolute path는 거부됩니다. |
-| `goal` | GJC로 보낼 사용자 목표. |
+| `repo` | Configured repo alias. Raw absolute path는 거부됩니다. |
+| `goal` | GJC로 보낼 user-facing objective. |
 | `acceptance` / `acceptance_criteria` / `criteria` | 관측 가능한 완료 조건. |
-| `scope` | 요청의 제한된 작업 범위. |
+| `scope` | 요청의 bounded work area. |
 
-필드가 부족한 요청은 execution approval로 취급하지 않고 clarification-needed로 triage합니다.
-
-## Workflow bridge
-
-| Plugin area | GJC surface | 목적 |
-| --- | --- | --- |
-| command triage | `deep-interview` / `ralplan` policy boundary | 요청이 planning으로 갈 만큼 충분히 구체적인지 판단. |
-| ralplan approval | `/skill:ralplan` output and approval gate | 실행 전 명시적 승인 보존. |
-| approval execution | `gjc_delegate_execute` / `gjc_delegate_team` | 승인된 작업을 선택된 실행 경로로 전달. |
-| final report recovery | Coordinator turn/session state | session 완료/실패 시 final report evidence 복구. |
-| observability | Coordinator status/smoke checks | OpenClaw/Discord에 안전한 health summary 노출. |
+Incomplete request는 execution approval로 취급하지 않고 clarification-needed로 triage합니다.
 
 ## Package
 
@@ -95,14 +96,12 @@ Discord는 사람이 목표를 제출하고, clarification question에 답하고
 }
 ```
 
-OpenClaw/GJC integration contract가 아직 stage 기반이므로 accidental npm publication을 막기 위해 package는 현재 private입니다.
-
 ## Repository layout
 
 ```text
 .
 ├── openclaw.plugin.json          # OpenClaw plugin manifest and config schema
-├── src/                          # Plugin implementation
+├── src/                          # Plugin adapter implementation
 ├── test/                         # Stage-based Bun tests
 ├── docs/                         # Compatibility and maintenance docs
 ├── .github/workflows/test.yml     # GitHub Actions test workflow
@@ -112,25 +111,25 @@ OpenClaw/GJC integration contract가 아직 stage 기반이므로 accidental npm
 └── LICENSE
 ```
 
-주요 모듈:
+Key modules:
 
 | File | Responsibility |
 | --- | --- |
-| `src/index.ts` | Plugin registration and readiness gate. |
+| `src/index.ts` | OpenClaw plugin registration and readiness gate. |
 | `src/config.ts` | Config normalization and Coordinator MCP environment construction. |
 | `src/coordinator-mcp-client.ts` | JSON-RPC/MCP client and required tool contract. |
 | `src/command.ts` | `/gjc` parsing, help/status handling, and triage. |
-| `src/state.ts` | Durable SQLite-backed task/question/approval state. |
-| `src/deep-interview-bridge.ts` | deep-interview bridge state and transitions. |
-| `src/ralplan-approval.ts` | ralplan approval capture and token handling. |
-| `src/approval-execution.ts` | post-approval execution bridge. |
-| `src/final-report.ts` | final report and recovery handling. |
-| `src/observability.ts` | health/status/smoke observability. |
-| `src/smoke.ts` | contract smoke and fake lifecycle smoke checks. |
+| `src/state.ts` | Durable SQLite-backed plugin state. |
+| `src/deep-interview-bridge.ts` | Plugin-side clarification/deep-interview bridge records. |
+| `src/ralplan-approval.ts` | Plugin-side ralplan approval capture and token handling. |
+| `src/approval-execution.ts` | Plugin-side post-approval execution handoff. |
+| `src/final-report.ts` | Final report/evidence recovery helper. |
+| `src/observability.ts` | Health/status/smoke observability. |
+| `src/smoke.ts` | Contract smoke and fake lifecycle smoke checks. |
 
 ## Configuration
 
-플러그인은 기본적으로 disabled입니다. OpenClaw plugin entry configuration에서 활성화합니다.
+Plugin은 기본적으로 disabled입니다. OpenClaw plugin entry configuration에서 활성화합니다.
 
 ```json
 {
@@ -158,7 +157,7 @@ OpenClaw/GJC integration contract가 아직 stage 기반이므로 accidental npm
 }
 ```
 
-플러그인은 이 설정을 Coordinator MCP 환경 변수로 변환합니다.
+Plugin은 이 설정을 Coordinator MCP environment variables로 변환합니다.
 
 | Environment variable | Source |
 | --- | --- |
@@ -172,7 +171,7 @@ OpenClaw/GJC integration contract가 아직 stage 기반이므로 accidental npm
 
 ## Install / load
 
-이 repository는 OpenClaw plugin으로 load되는 것을 전제로 합니다. package publication flow가 확정되기 전까지는 OpenClaw local plugin flow를 사용하거나 OpenClaw plugins workspace에 checkout을 유지하세요.
+이 repository는 OpenClaw plugin으로 load되는 것을 전제로 합니다. Package publication flow가 확정되기 전까지는 OpenClaw plugins workspace에 checkout을 유지하거나 OpenClaw local plugin flow를 사용하세요.
 
 일반적인 local development 위치:
 
@@ -182,13 +181,13 @@ OpenClaw/GJC integration contract가 아직 stage 기반이므로 accidental npm
 
 ## Verification
 
-repository root에서 plugin test suite를 실행합니다.
+Repository root에서 plugin test suite를 실행합니다.
 
 ```bash
 bun test
 ```
 
-선택적 GJC Coordinator MCP smoke check:
+Optional GJC Coordinator MCP smoke checks:
 
 ```bash
 gjc coordinator check --json
@@ -196,9 +195,9 @@ gjc coordinator tools --json
 gjc coordinator doctor --json
 ```
 
-`doctor`는 현재 shell environment를 검사합니다. bare shell에서는 Coordinator MCP 환경 변수가 없어서 `ok:false`가 나올 수 있습니다. plugin runtime은 OpenClaw configuration에서 이 변수들을 주입합니다.
+`doctor`는 현재 shell environment를 검사합니다. Bare shell에서는 Coordinator MCP environment variables가 없어서 `ok:false`가 나올 수 있습니다. Plugin runtime은 OpenClaw configuration에서 이 값을 주입합니다.
 
-plugin-like configuration을 수동으로 시뮬레이션하려면:
+Configured plugin environment를 수동으로 시뮬레이션하려면:
 
 ```bash
 GJC_COORDINATOR_MCP_WORKDIR_ROOTS="$PWD" \
@@ -218,10 +217,10 @@ gjc coordinator doctor --json
 | `test/stage2-command.test.ts` | `/gjc` parser, help/status, repo alias restrictions. |
 | `test/stage3-state.test.ts` | Durable state schema and constraints. |
 | `test/stage3-approval-token.test.ts` | Approval token stability. |
-| `test/stage4-deep-interview-bridge.test.ts` | deep-interview bridge. |
-| `test/stage5-ralplan-approval.test.ts` | ralplan approval flow. |
-| `test/stage6-approval-execution.test.ts` | post-approval execution. |
-| `test/stage7-final-report-recovery.test.ts` | final report and recovery behavior. |
+| `test/stage4-deep-interview-bridge.test.ts` | deep-interview bridge records. |
+| `test/stage5-ralplan-approval.test.ts` | ralplan approval records. |
+| `test/stage6-approval-execution.test.ts` | post-approval execution handoff. |
+| `test/stage7-final-report-recovery.test.ts` | final report recovery behavior. |
 | `test/stage8-observability.test.ts` | health/status/observability. |
 
 ## GJC update compatibility
@@ -233,16 +232,7 @@ docs/gjc-update-compatibility-guide.md
 docs/gjc-update-compatibility-guide.ko.md
 ```
 
-Guide는 다음 항목을 다룹니다.
-
-- Coordinator MCP tool list and input schema checks.
-- mutation policy and environment variable checks.
-- deep-interview / ralplan / ultragoal / team workflow compatibility.
-- state/event/question contract compatibility.
-- required smoke commands.
-- stage test mapping.
-- patch decision rules.
-- update analysis report template.
+Guide는 Coordinator MCP tool/schema check, mutation policy, workflow compatibility, state/event compatibility, smoke commands, stage tests, patch rules, update analysis template을 다룹니다.
 
 ## Development
 
@@ -283,7 +273,7 @@ PR 또는 publish 전에는 다음을 기록합니다.
 
 ## Inspirations and lineage
 
-이 플러그인은 GJC Coordinator MCP와 GJC workflow model을 기반으로 하지만 GJC core 바깥에서 유지됩니다. 역사적 attribution과 boundary note는 [`NOTICE.md`](NOTICE.md) / [`NOTICE.ko.md`](NOTICE.ko.md)에 있습니다.
+이 plugin은 GJC core 바깥에서 GJC Coordinator MCP를 사용하도록 만든 adapter입니다. 역사적 attribution과 boundary note는 [`NOTICE.md`](NOTICE.md) / [`NOTICE.ko.md`](NOTICE.ko.md)에 있습니다.
 
 ## License
 

@@ -1,8 +1,8 @@
-<h1 align="center">OpenClaw GJC Discord Coordinator</h1>
+<h1 align="center">OpenClaw GJC Discord Plugin</h1>
 
 <p align="center">
-  <strong>Bring GJC's reviewed workflow loop to Discord.</strong><br />
-  An OpenClaw plugin that bridges Discord-facing commands to GJC Coordinator MCP.
+  <strong>Use GJC from OpenClaw Discord without turning this repo into GJC.</strong><br />
+  A default-disabled OpenClaw plugin adapter for forwarding Discord-facing <code>/gjc</code> requests to GJC Coordinator MCP.
 </p>
 
 <p align="center">
@@ -16,39 +16,50 @@
   <a href="README.ko.md">한국어</a>
 </p>
 
-> This plugin is experimental and intentionally maintained outside the GJC core repository. Verify GJC Coordinator MCP compatibility after every GJC update before relying on it for important Discord-driven workflows.
+> This repository is an OpenClaw Discord integration plugin. It is not GJC core, not a GJC fork, not a standalone Discord bot, and not a replacement for the `gjc` CLI.
 
-## What is this?
+## What this repository is
 
-`openclaw-gjc-discord` is an integration adapter between three surfaces:
-
-```text
-Discord -> OpenClaw plugin command -> GJC Coordinator MCP -> GJC workflow session
-```
-
-It is not a fork of [Gajae-Code](https://github.com/Yeachan-Heo/gajae-code) and it does not patch GJC core. The repository owns the Discord/OpenClaw side of the bridge: command parsing, repo alias safety, readiness checks, durable approval state, staged tests, and update compatibility documentation.
-
-## Why it exists
-
-GJC (`gjc`) already provides a focused workflow surface:
+`openclaw-gjc-discord` helps an OpenClaw Discord setup expose a safe `/gjc` command surface and connect that command to GJC Coordinator MCP.
 
 ```text
-deep-interview -> ralplan -> ultragoal
-                         └─ team when coordinated tmux workers help
+Discord
+  -> OpenClaw Discord integration / command event
+  -> this OpenClaw plugin
+  -> GJC Coordinator MCP
+  -> installed GJC runtime/session
 ```
 
-Discord is a convenient place for humans to submit goals, answer clarification questions, approve plans, and receive final reports. This plugin keeps that integration explicit and reviewable instead of relying on terminal scrollback scraping or ad-hoc bot behavior.
+GJC still owns the coding-agent runtime, workflows, tools, `.gjc` artifacts, Coordinator MCP server, and actual session execution. This repository owns only the adapter layer around OpenClaw/Discord input.
 
-## Core capabilities
+## What this repository is not
 
-- **Reserved `/gjc` command surface** for Discord-facing OpenClaw usage.
-- **Repo alias gate** so Discord users select configured repositories without passing raw absolute paths.
-- **Clarification-first routing** for incomplete requests instead of unsafe autonomous execution.
-- **Coordinator MCP contract checks** for required GJC tools and JSON-RPC transport behavior.
-- **Mutation safety mirror** for `sessions`, `questions`, and `reports` mutation classes.
-- **Approval-aware state** for ralplan approval, post-approval execution, question links, and final report recovery.
-- **Observability surface** for disabled/enabled health, source-gate state, and smoke results.
-- **Compatibility guide** for checking whether a new GJC update is still safe for the plugin.
+| Not this | Use instead |
+| --- | --- |
+| GJC source repository | [`Yeachan-Heo/gajae-code`](https://github.com/Yeachan-Heo/gajae-code) |
+| GJC fork or patchset | Keep GJC installed and updated separately. |
+| Standalone Discord bot | Run it through OpenClaw and its Discord integration. |
+| General MCP server | It starts/calls GJC Coordinator MCP; it does not implement GJC itself. |
+| Execution approval bypass | It preserves repo alias, mutation, and approval boundaries. |
+
+## Adapter responsibilities
+
+This plugin is intentionally narrow. It owns:
+
+- OpenClaw plugin manifest and configuration schema.
+- Discord-facing `/gjc` command parsing for OpenClaw.
+- repo alias validation so Discord users do not pass raw absolute paths.
+- OpenClaw config -> `GJC_COORDINATOR_MCP_*` environment mapping.
+- Coordinator MCP client-side tool/root/mutation checks.
+- readiness and contract smoke checks.
+- plugin-side durable state helpers for questions, approvals, execution handoffs, and final-report recovery.
+- compatibility documentation for checking this plugin after GJC updates.
+
+It does not bundle GJC, Discord credentials, provider credentials, or an OpenClaw host runtime.
+
+## Current stage
+
+The package is marked `0.0.0-stage1` and `private: true` to prevent accidental npm publication. The repository is suitable for GitHub publication and local OpenClaw plugin loading, but package distribution is intentionally not finalized.
 
 ## Command surface
 
@@ -76,16 +87,6 @@ Required fields for a complete request:
 
 Incomplete requests are triaged as clarification-needed instead of being treated as execution approval.
 
-## Workflow bridge
-
-| Plugin area | GJC surface | Purpose |
-| --- | --- | --- |
-| command triage | `deep-interview` / `ralplan` policy boundary | Decide whether the request is complete enough to plan. |
-| ralplan approval | `/skill:ralplan` output and approval gate | Preserve explicit approval before execution. |
-| approval execution | `gjc_delegate_execute` / `gjc_delegate_team` | Send approved work to the selected execution route. |
-| final report recovery | Coordinator turn/session state | Recover final report evidence when a session completes or fails. |
-| observability | Coordinator status/smoke checks | Expose safe health summaries to OpenClaw/Discord. |
-
 ## Package
 
 ```json
@@ -97,14 +98,12 @@ Incomplete requests are triaged as clarification-needed instead of being treated
 }
 ```
 
-The package is currently private to prevent accidental npm publication while the OpenClaw/GJC integration contract is still stage-based.
-
 ## Repository layout
 
 ```text
 .
 ├── openclaw.plugin.json          # OpenClaw plugin manifest and config schema
-├── src/                          # Plugin implementation
+├── src/                          # Plugin adapter implementation
 ├── test/                         # Stage-based Bun tests
 ├── docs/                         # Compatibility and maintenance docs
 ├── .github/workflows/test.yml     # GitHub Actions test workflow
@@ -118,17 +117,17 @@ Key modules:
 
 | File | Responsibility |
 | --- | --- |
-| `src/index.ts` | Plugin registration and readiness gate. |
+| `src/index.ts` | OpenClaw plugin registration and readiness gate. |
 | `src/config.ts` | Config normalization and Coordinator MCP environment construction. |
 | `src/coordinator-mcp-client.ts` | JSON-RPC/MCP client and required tool contract. |
 | `src/command.ts` | `/gjc` parsing, help/status handling, and triage. |
-| `src/state.ts` | Durable SQLite-backed task/question/approval state. |
-| `src/deep-interview-bridge.ts` | deep-interview bridge state and transitions. |
-| `src/ralplan-approval.ts` | ralplan approval capture and token handling. |
-| `src/approval-execution.ts` | post-approval execution bridge. |
-| `src/final-report.ts` | final report and recovery handling. |
-| `src/observability.ts` | health/status/smoke observability. |
-| `src/smoke.ts` | contract smoke and fake lifecycle smoke checks. |
+| `src/state.ts` | Durable SQLite-backed plugin state. |
+| `src/deep-interview-bridge.ts` | Plugin-side clarification/deep-interview bridge records. |
+| `src/ralplan-approval.ts` | Plugin-side ralplan approval capture and token handling. |
+| `src/approval-execution.ts` | Plugin-side post-approval execution handoff. |
+| `src/final-report.ts` | Final report/evidence recovery helper. |
+| `src/observability.ts` | Health/status/smoke observability. |
+| `src/smoke.ts` | Contract smoke and fake lifecycle smoke checks. |
 
 ## Configuration
 
@@ -174,7 +173,7 @@ The plugin maps this configuration into Coordinator MCP environment variables:
 
 ## Install / load
 
-This repository is intended to be loaded as an OpenClaw plugin. Until a package publication flow is finalized, use the local plugin flow for your OpenClaw installation or keep the checkout in the OpenClaw plugins workspace.
+This repository is intended to be loaded as an OpenClaw plugin. Until a package publication flow is finalized, keep the checkout in the OpenClaw plugins workspace or use your OpenClaw local plugin flow.
 
 Typical local development location:
 
@@ -220,10 +219,10 @@ gjc coordinator doctor --json
 | `test/stage2-command.test.ts` | `/gjc` parser, help/status, repo alias restrictions. |
 | `test/stage3-state.test.ts` | Durable state schema and constraints. |
 | `test/stage3-approval-token.test.ts` | Approval token stability. |
-| `test/stage4-deep-interview-bridge.test.ts` | deep-interview bridge. |
-| `test/stage5-ralplan-approval.test.ts` | ralplan approval flow. |
-| `test/stage6-approval-execution.test.ts` | post-approval execution. |
-| `test/stage7-final-report-recovery.test.ts` | final report and recovery behavior. |
+| `test/stage4-deep-interview-bridge.test.ts` | deep-interview bridge records. |
+| `test/stage5-ralplan-approval.test.ts` | ralplan approval records. |
+| `test/stage6-approval-execution.test.ts` | post-approval execution handoff. |
+| `test/stage7-final-report-recovery.test.ts` | final report recovery behavior. |
 | `test/stage8-observability.test.ts` | health/status/observability. |
 
 ## GJC update compatibility
@@ -235,16 +234,7 @@ docs/gjc-update-compatibility-guide.md
 docs/gjc-update-compatibility-guide.ko.md
 ```
 
-The guide covers:
-
-- Coordinator MCP tool list and input schema checks.
-- mutation policy and environment variable checks.
-- deep-interview / ralplan / ultragoal / team workflow compatibility.
-- state/event/question contract compatibility.
-- required smoke commands.
-- stage test mapping.
-- patch decision rules.
-- update analysis report template.
+The guide covers Coordinator MCP tool/schema checks, mutation policy, workflow compatibility, state/event compatibility, smoke commands, stage tests, patch rules, and an update analysis template.
 
 ## Development
 
@@ -285,7 +275,7 @@ Contributions, compatibility reports, and Discord/OpenClaw integration validatio
 
 ## Inspirations and lineage
 
-This plugin is built around GJC Coordinator MCP and the GJC workflow model while staying outside GJC core. Historical attribution and boundary notes are kept in [`NOTICE.md`](NOTICE.md) / [`NOTICE.ko.md`](NOTICE.ko.md).
+This plugin is built around GJC Coordinator MCP while staying outside GJC core. Historical attribution and boundary notes are kept in [`NOTICE.md`](NOTICE.md) / [`NOTICE.ko.md`](NOTICE.ko.md).
 
 ## License
 
